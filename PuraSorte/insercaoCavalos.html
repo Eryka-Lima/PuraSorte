@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="estiloMain.css">
+    <link rel="stylesheet" href="style.css">
+    <title>Inserção de cavalos e voltas</title>
+
+</head>
+
+<body>
+    <div id="div_principal" class="main colunar">
+        <h1 id="titulo-turfe"> Configure o turfe!</h1>
+        <div id="QTDS" class="div_cards">
+            <div class="div_inputs" id="qtd_cavalos">
+                <div class="icones">
+                    <img src="./img/icone-cavalo.png" alt="icone-cavalo">
+                </div>
+                <div class="textos">
+                    <p class="titulo-valor-aposta">Quantos cavalos?</p>
+                    <input class="input-aposta" type="number" name="" id="ipt_qtdCavalo"
+                        placeholder="Quantidade de cavalos">
+                </div>
+            </div>
+
+            <div class="div_inputs" id="qtd_voltas">
+                <div class="icones">
+                    <img src="./img/icone-volta.png" alt="icone-volta">
+                </div>
+
+                <div class="textos">
+                    <p class="titulo-valor-aposta">Quantas voltas?</p>
+                    <input class="input-aposta" type="number" name="" id="ipt_qtdVoltas"
+                        placeholder="Quantidade de voltas">
+                </div>
+            </div>
+
+            <div class="div_inputs colunar" id="nomes" style="display: none; width: 100%;">
+                <img src="./img/icone-corredor.png" alt="imagem-corredor">
+                <p class="titulo-valor-aposta">Qual o nome do pocotó?</p>
+                <input class="input-aposta" type="text" name="" id="nome_cavalos" placeholder="Nome do cavalo">
+                <div class="titulo-valor-aposta" id="div_msg"></div>
+            </div>
+
+            <div class="div_inputs" id="corrida" style="display: none;">
+                <div id="pista" class="pista"></div>
+            </div>
+
+
+        </div>
+
+        <button id="btn-add" class="botao-apostar" onclick="adicionarCavalosEVoltas()">ADICIONAR</button>
+        <button style="display: none;" id="btn-add-nome" class="botao-apostar" onclick="adicionarNomes()">INSERIR
+            NOME</button>
+        <button style="display: none;" id="btn-corrida" class="botao-apostar" onclick="iniciarCorrida()">VAMOS
+            CORRER!</button>
+        <button style="background-color: rgba(255, 255, 255, 0.706);" class="btn_voltar" onclick="window.location.href='./Menu.html'">Voltar ao menu principal</button>
+    </div>
+
+
+    <div id="ranking" class="div-select ranking" style="display: none;">
+    </div>
+
+</body>
+
+</html>
+
+<script>
+    let vt_cavalos = [];
+    let vt_corrida_cavalos = [];
+    let corredores = [];
+
+    let cavalos = 0;
+    let voltas = 0;
+
+    let alturaUtil = 600 - 90 - 70;
+    let alturaRaia = alturaUtil / Number(ipt_qtdCavalo.value);
+
+    function adicionarCavalosEVoltas() {
+        cavalos = Number(ipt_qtdCavalo.value);
+        voltas = Number(ipt_qtdVoltas.value);
+
+        if (cavalos <= 2 || cavalos > 6 || cavalos % 1 > 0) {
+            alert("A quantidade de cavalos deve estar entre 3 e 6 e deve ser um numero inteiro")
+        } else if (voltas <= 0 || voltas > 10 || voltas % 1 > 0) {
+            alert("A quantidade de voltas deve estar entre 1 e 10 e deve ser um numero inteiro")
+        } else {
+            document.getElementById("qtd_cavalos").style.display = "none";
+            document.getElementById("qtd_voltas").style.display = "none";
+            document.getElementById("btn-add").style.display = "none";
+            document.getElementById("nomes").style.display = "flex";
+            document.getElementById("btn-add-nome").style.display = "block";
+        }
+    }
+
+
+
+
+    function adicionarNomes() {
+        let nome_cavalo = nome_cavalos.value.trim();
+        console.log(cavalos)
+        console.log(vt_cavalos)
+
+        for (let i = 0; i < cavalos; i++) {
+            if (nome_cavalo.length < 3) {
+                alert("Nome deve conter mais de 2 caracteres!")
+                break;
+            } else if (nome_cavalo == vt_cavalos[i]) {
+                alert("Esse nome já existe!")
+                break;
+            } else {
+                vt_cavalos.push(nome_cavalo)
+                div_msg.innerHTML = vt_cavalos;
+                document.getElementById("titulo-turfe").style.display = "none";
+
+                nome_cavalos.value = "";
+                nome_cavalos.focus();
+
+                console.log(vt_cavalos)
+                if (vt_cavalos.length == cavalos) {
+                    document.getElementById("nomes").style.display = "none";
+                    document.getElementById("btn-add-nome").style.display = "none";
+                    document.getElementById("btn-corrida").style.display = "block";
+                }
+                break;
+            }
+
+        }
+    }
+
+    function criarCavalos() {
+
+        pista.innerHTML = "";
+        corredores = [];
+        let qtd = vt_cavalos.length;
+        for (let i = 0; i < qtd; i++) {
+
+            pista.innerHTML += `
+            <div class="raia" style="height:${alturaRaia}px">
+                <img
+                    id="c${i}"
+                    class="cavalo"
+                    src="./img/spirit-pixel.gif">
+            </div>
+            `;
+        }
+
+        for (let i = 0; i < qtd; i++) {
+            corredores.push({
+                nome: vt_cavalos[i],
+                posicao: 0,
+                elemento: document.getElementById(`c${i}`)
+            });
+
+        }
+    }
+
+
+    function iniciarCorrida() {
+        let sorteio = 0;
+
+        document.getElementById("corrida").style.display = "flex";
+        document.getElementById("btn-corrida").style.display = "none";
+
+
+        criarCavalos();
+
+        let voltas = Number(ipt_qtdVoltas.value);
+        let voltaAtual = 0;
+
+        let intervalo = setInterval(() => {
+            for (let corredor of corredores) {
+                sorteio = Math.floor(Math.random() * 10) + 1;
+                corredor.posicao += sorteio * 15;
+                corredor.elemento.style.transform =
+                    `translateX(${corredor.posicao}px)`;
+            }
+
+            voltaAtual++;
+
+            if (voltaAtual >= voltas) {
+                setTimeout(() => {
+                    clearInterval(intervalo);
+                    document.getElementById("corrida").style.display = "none";
+                    mostrarResultado();
+                }, 5000);
+            }
+
+        }, 1000);
+
+    }
+
+    let rankingFinal = [];
+    function ranking() {
+        rankingFinal = [];
+        for (let i = 0; i < vt_cavalos.length; i++) {
+            rankingFinal.push({
+                nome: vt_cavalos[i],
+                velocidade: vt_corrida_cavalos[i] || 0
+            });
+        }
+
+        rankingFinal.sort((a, b) => b.velocidade - a.velocidade);
+        let html = "<h2>Ranking Final</h2>";
+        for (let i = 0; i < rankingFinal.length; i++) {
+            html += `${i + 1}º - ${rankingFinal[i].nome} (${rankingFinal[i].velocidade})<br>`;
+        }
+
+        div_msg.innerHTML = html;
+    }
+
+
+    function mostrarResultado() {
+
+        corredores.sort((a, b) => b.posicao - a.posicao);
+        localStorage.setItem("rankingFinal", JSON.stringify(corredores));
+        window.location.href = "ranking.html";
+    }
+
+    function irParaRanking() {
+        window.location.href = "ranking.html";
+    }
+
+
+</script>
